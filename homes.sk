@@ -1,0 +1,53 @@
+options:
+  1: &6&lHomes >>
+
+on tab complete of "/home":
+  set tab completions for position 1 to indices of {home::%uuid of player%::*}
+
+on tab complete of "/delhome":
+  set tab completions for position 1 to indices of {home::%uuid of player%::*}
+
+function playerteleport(secs: number, p: player, loc: text):
+  set {_u} to uuid of {_p}
+  set {-teleporting::%{_u}%} to true
+  loop {_secs} times:
+    if {-teleporting::%{_u}%} is true:
+      send action bar "&fTeleporting in %{_secs}% seconds. Do not move." to {_p}
+      wait 1 second
+      subtract 1 from {_secs}
+    else:
+      stop
+  if {-teleporting::%{_u}%} is true:
+    delete {-teleporting::%{_u}%}
+    send action bar "&fTeleported!" to {_p}
+    teleport {_p} to {home::%{_u}%::%{_loc}%}
+  else:
+    stop
+  
+command /sethome <text>:
+  trigger:
+    if size of {home::%uuid of player%::*} is 5:
+      send "{@1} &r&7Home limit reached, please delete a home before setting a new one"
+    else:
+      set {home::%uuid of player%::%arg-1%} to player's location
+      send "{@1} &r&7Home '%arg-1%' set to current location!"
+
+command /home <text>:
+  trigger:
+    if {home::%uuid of player%::%arg-1%} is set:
+      playerteleport(5, player, arg-1)
+    else:
+      send "{@1} &r&7Home '%arg-1%' does not exist!"
+
+command /delhome <text>:
+  trigger:
+    if {home::%uuid of player%::%arg-1%} is set:
+      delete {home::%uuid of player%::%arg-1%}
+      send "{@1} &r&7Home '%arg-1%' deleted"
+    else:
+      send "{@1} &r&7Home '%arg-1%' does not exist!"
+
+on player move:
+  if {-teleporting::%uuid of player%} is true:
+    send action bar "&fTeleport cancelled" to player
+    delete {-teleporting::%uuid of player%}
