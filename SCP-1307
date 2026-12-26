@@ -1,0 +1,34 @@
+command /scp-1307:
+  permission: exlcusion.scps
+  permission message: "{@1} &r&7You are forbidden to use that command!"
+  trigger:
+    set {_item} to skull of ("kiloPascal__" parsed as offlineplayer) named "&fSCP-1307"
+    give player {_item}
+
+on right click on player head:
+  set {_nbt} to full nbt of event-block
+  if "%{_nbt}%" contains "SCP-1307":
+    if {-scp-1307::%uuid of player%} is not set:
+      send "{@1} &r&7You have activated SCP-1307!" to player
+      set {-scp-1307::%uuid of player%} to true
+      while {-scp-1307::%uuid of player%} is set:
+        make 10 of block particle using redstone block at player with offset vector(0, 1, 0)
+        damage player by 1
+        play sound "minecraft:ui.stonecutter.take_result" to player
+        wait 1 seconds
+
+      
+
+on left click on player head:
+  set {_nbt} to full nbt of event-block
+  if "%{_nbt}%" contains "SCP-1307":
+    if {-scp-1307::%uuid of player%} is not set:
+      break clicked block naturally
+
+on death of player:
+  if {-scp-1307::%uuid of victim%} is set:
+    delete {-scp-1307::%uuid of victim%}
+
+on player move:
+  if {-scp-1307::%uuid of player%} is set:
+    cancel event
