@@ -1,6 +1,8 @@
+options:
+1: &6&lSCP-1307 >>
+
 command /scp-1307:
-  permission: exlcusion.scps
-  permission message: "{@1} &r&7You are forbidden to use that command!"
+  permission: op
   trigger:
     set {_item} to skull of ("kiloPascal__" parsed as offlineplayer) named "&fSCP-1307"
     give player {_item}
