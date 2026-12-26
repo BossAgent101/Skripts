@@ -1,0 +1,41 @@
+options:
+    1: &6&lVault >>
+
+function openVault(viewer: player, owner: offlineplayer, title: text, rows: number):
+    set {_gui} to chest inventory with {_rows} rows named {_title}
+    loop 54 times:
+        if {vault::%uuid of {_owner}%::%loop-number%} is set:
+            set slot (loop-number - 1) of {_gui} to {vault::%uuid of {_owner}%::%loop-number%}
+    open {_gui} to {_viewer}
+    set {-vaultopen::%uuid of {_viewer}%} to uuid of {_owner}
+
+command /vault:
+    trigger:
+        if player has permission "group.vip":
+            openVault(player, player, "Vault", 8)
+        else if player has permission "group.patron":
+            openVault(player, player, "Vault", 10)
+        else:
+            openVault(player, player, "Vault", 6)
+        
+        send "{@1} &r&7Opened your vault!" to player
+
+command /vaultview <offlineplayer>:
+    permission: op
+    trigger:
+        openVault(player, arg-1, "%arg-1%'s Vault", 8)
+        send "{@1} &r&7Opened %arg-1%'s vault" to player
+
+on inventory close:
+    if {-vaultopen::%uuid of player%} is set:
+        set {_owner} to {vaultopen::%uuid of player%}
+        loop 54 times:
+            set {_item} to slot (loop-number - 1) of event-inventory
+            if {_item} is air:
+                delete {vault::%{_owner}%::%loop-number%}
+            else:
+                set {vault::%{_owner}%::%loop-number%} to {_item}
+        delete {-vaultopen::%uuid of player%}
+
+on quit:
+    delete {-vaultopen::%uuid of player%}
