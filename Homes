@@ -1,5 +1,5 @@
 options:
-  1: &6&lHomes >>
+  1: &3&lHomes >>
 
 on tab complete of "/home":
   set tab completions for position 1 to indices of {home::%uuid of player%::*}
@@ -25,14 +25,16 @@ function playerteleport(secs: number, p: player, loc: text):
     stop
   
 command /sethome <text>:
+  usage: Incorrect usage, please use the following format: /sethome [Name of Home]
   trigger:
-    if size of {home::%uuid of player%::*} is 5:
-      send "{@1} &r&7Home limit reached, please delete a home before setting a new one"
+    if {home::%uuid of player%::%arg-1%} is set:
+      send "{@1} &r&fThat home already exists, please either delete it with /delhome or use a different name."
     else:
       set {home::%uuid of player%::%arg-1%} to player's location
-      send "{@1} &r&7Home '%arg-1%' set to current location!"
+      send "{@1} &r&fHome '%arg-1%' set to current location!"
 
 command /home <text>:
+  usage: Incorrect usage, please use the following format: /home [Name of Home]
   trigger:
     if {home::%uuid of player%::%arg-1%} is set:
       playerteleport(5, player, arg-1)
@@ -40,6 +42,7 @@ command /home <text>:
       send "{@1} &r&7Home '%arg-1%' does not exist!"
 
 command /delhome <text>:
+  usage: Incorrect usage, please use the following format: /delhome [Name of Home]
   trigger:
     if {home::%uuid of player%::%arg-1%} is set:
       delete {home::%uuid of player%::%arg-1%}
