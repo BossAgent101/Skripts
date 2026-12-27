@@ -1,0 +1,16 @@
+options:
+  1: &l&3Combos >>
+
+on damage of a player:
+  if attacker is player:
+    set {-hitstreak::%uuid of attacker%::%uuid of victim%} to {-hitstreak::%uuid of attacker%::%uuid of victim%} + 1
+    delete {-histreak::%uuid of victim%}
+    if {-hitstreak::%uuid of attacker%::%uuid of victim%} is evenly divisible by 3:
+      set {_combo} to {-hitstreak::%uuid of attacker%::%uuid of victim%}
+      set {_damage} to {-hitstreak::%uuid of attacker%::%uuid of victim%} / 3
+      send "{@1} &r&7Combo of %{_combo}% reached on %victim%, %{_damage}% damage added" to attacker
+      increase the damage by {_damage}
+
+on death of player:
+  if attacker is player:
+    delete {-hitstreak::%uuid of attacker%}
